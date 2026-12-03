@@ -6,9 +6,8 @@ use App\Http\Controllers\Kitchen\KitchenOrderController;
 use App\Http\Controllers\Admin\MenuController; 
 use App\Http\Controllers\CashierController; 
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// PINTU UTAMA: Langsung membuka halaman Menu Pelanggan saat mengakses localhost:8000
+Route::get('/', [CustomerOrderController::class, 'index']);
 
 // Jalur utama menu pemesanan (General QR Code)
 Route::get('/order/menu', [CustomerOrderController::class, 'index']);
