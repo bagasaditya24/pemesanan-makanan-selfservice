@@ -301,8 +301,8 @@ Tugas Rekayasa Perangkat Lunak, disusun berdasarkan rancangan dan implementasi n
 | NPM | Nama | Modul |
 | :---: | :--- | :--- |
 | `202343501625` | `Bagas Aditya` | `Frontend & UI/UX, Katalog Menu, Order Tracking, Dashboard` |
-| `20234350XXXX` | `Nama Anggota 2` | `Isi pembagian modul anggota 2` |
-| `20234350XXXX` | `Nama Anggota 3` | `Isi pembagian modul anggota 3` |
+| `202343501638` | `Huda Saputra` | `UI/UX & Database` |
+| `202343501616` | `Faiz Ramadhan` | `tester & Quality Assurance` |
 
 `Rekayasa Perangkat Lunak` • `Universitas Indraprasta PGRI`
 
