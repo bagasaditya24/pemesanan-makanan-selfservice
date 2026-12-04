@@ -52,7 +52,7 @@
 
 Proses pemesanan makanan konvensional di restoran maupun kafe sering kali menimbulkan antrean panjang di meja kasir, kesalahan pencatatan pesanan secara manual, serta ketidakpastian bagi pelanggan mengenai status makanan yang sedang dimasak.
 
-**Pesan.in** menyelesaikan masalah tersebut dalam satu alur terintegrasi: pelanggan cukup memindai **QR Code di setiap meja** untuk membuka buku menu digital, memilih pesanan, dan memantau progresnya secara langsung (*real-time order tracking*) tanpa perlu menginstal aplikasi tambahan. Di sisi operasional, pesanan yang masuk otomatis terhubung ke layar **Kasir** untuk verifikasi pembayaran, **Dapur (Kitchen)** untuk antrean masak, dan **Admin** untuk pengelolaan menu serta akun staf.
+**Pesan.in** menyelesaikan masalah tersebut dalam satu alur terintegrasi: pelanggan cukup memindai **QR Code di setiap meja** untuk membuka buku menu digital, memilih pesanan, dan memantau progresnya secara langsung (*real-time order tracking*) tanpa perlu menginstal aplikasi tambahan. Di sisi operasional, pesanan yang masuk otomatis terhubung ke layar **Kasir** untuk verifikasi pembayaran, **Dapur (Kitchen)** untuk konfirmasi antrean masak, dan **Admin** untuk pengelolaan data menu.
 
 ---
 
@@ -62,10 +62,10 @@ Proses pemesanan makanan konvensional di restoran maupun kafe sering kali menimb
 | :--- | :--- |
 | 📱 **QR Code & Katalog Menu** | Scan QR Code per meja, melihat daftar kategori menu, ketersediaan stok, foto hidangan, dan catatan khusus pesanan |
 | 🛒 **Keranjang & Checkout** | Mengatur jumlah item, menghitung subtotal otomatis, dan mengirimkan pesanan langsung dari meja pelanggan |
-| ⏱️ **Order Tracking Pelanggan** | Memantau status pesanan secara bertahap (menunggu pembayaran, sedang diproses dapur, siap saji, hingga selesai) |
-| 💳 **Dashboard Kasir** | Verifikasi pesanan masuk, konfirmasi pembayaran, dan pembaruan status transaksi |
-| 👨‍🍳 **Dashboard Dapur (Kitchen)** | Melihat antrean pesanan yang sudah terkonfirmasi bayar dan mengubah status masakan menjadi sedang dimasak atau siap saji |
-| 🛠️ **Panel Admin** | Manajemen master data menu, kategori, ketersediaan stok, dan pengelolaan akun staf |
+| ⏱️ **Order Tracking Pelanggan** | Halaman pemantauan status pesanan khusus bagi pemesan (menunggu pembayaran, sedang diproses dapur, siap saji, hingga selesai) |
+| 💳 **Dashboard Kasir** | Verifikasi pesanan masuk dan konfirmasi pembayaran pelanggan |
+| 👨‍🍳 **Dashboard Dapur (Kitchen)** | Melihat antrean pesanan yang sudah terkonfirmasi bayar dan mengonfirmasi status masakan menjadi sedang dimasak atau siap saji |
+| 🛠️ **Panel Admin** | Manajemen master data menu, kategori, dan ketersediaan stok |
 
 ---
 
@@ -115,7 +115,7 @@ sequenceDiagram
     Kasir->>Web: Konfirmasi pembayaran pesanan
     Web->>DB: Update status -> diproses
     Dapur->>Web: Lihat antrean pesanan masuk & masak
-    Dapur->>Web: Tandai pesanan siap (status -> siap_saji)
+    Dapur->>Web: Konfirmasi pesanan siap (status -> siap_saji)
     Web->>DB: Update status pesanan
     Pelanggan->>Web: Pantau perubahan status pada Order Tracking
 ```
@@ -145,11 +145,10 @@ stateDiagram-v2
 | Fitur / Hak Akses | Pelanggan | Kasir | Dapur | Admin |
 | :--- | :---: | :---: | :---: | :---: |
 | Scan QR meja, lihat menu & buat pesanan | ✅ | ❌ | ❌ | ❌ |
-| Pantau status pesanan (*Order Tracking*) | ✅ | ✅ | ✅ | ✅ |
-| Konfirmasi pembayaran & verifikasi pesanan masuk | ❌ | ✅ | ❌ | ✅ |
-| Kelola antrean masak & status penyajian | ❌ | ❌ | ✅ | ✅ |
+| Pantau status pesanan (*Order Tracking*) | ✅ | ❌ | ❌ | ❌ |
+| Verifikasi pesanan masuk & konfirmasi pembayaran | ❌ | ✅ | ❌ | ❌ |
+| Konfirmasi antrean masak & status penyajian | ❌ | ❌ | ✅ | ❌ |
 | Kelola data menu, kategori & stok | ❌ | ❌ | ❌ | ✅ |
-| Kelola akun pengguna / staf | ❌ | ❌ | ❌ | ✅ |
 
 ---
 
@@ -159,7 +158,7 @@ stateDiagram-v2
 - **Role-Based Access Control (Middleware):** Pembatasan rute berdasarkan peran (`admin`, `kasir`, `dapur`) sehingga halaman operasional tidak dapat diakses oleh pelanggan umum.
 - **Validasi Identitas Meja:** Parameter meja pada URL QR Code divalidasi terhadap tabel meja aktif di database sebelum pesanan diproses.
 - **Pencegahan SQL Injection & XSS:** Seluruh query database menggunakan **Eloquent ORM / Query Builder** berparameter, dan output tampilan menggunakan sintaks **Blade** yang otomatis ter-escape.
-- **Hashing Password & Isolasi Kredensial:** Kata sandi staf di-hash menggunakan **Bcrypt**, sementara kredensial database disimpan terpisah di file `.env` (dikecualikan via `.gitignore`).
+- **Hashing Password & Isolasi Kredensial:** Kata sandi akun operasional di-hash menggunakan **Bcrypt**, sementara kredensial database disimpan terpisah di file `.env` (dikecualikan via `.gitignore`).
 
 ---
 
@@ -186,7 +185,7 @@ pemesanan-makanan-selfservice/
 │   └── Models/                 # Model Eloquent (User, Table, Category, Menu, Order, OrderItem)
 ├── database/
 │   ├── migrations/             # Skema tabel database MySQL
-│   └── seeders/                # Data awal akun staf, meja, dan contoh menu
+│   └── seeders/                # Data awal akun operasional, meja, dan contoh menu
 ├── docs/
 │   ├── banner.svg              # Banner header repository
 │   └── screenshots/            # Dokumentasi tangkapan layar antarmuka aplikasi
@@ -260,7 +259,7 @@ Aplikasi dapat diakses melalui browser di **`http://127.0.0.1:8000`**.
 php artisan test
 ```
 
-Pengujian dilakukan melalui **Black-Box Testing** pada seluruh skenario utama pengguna (pemindaian QR meja, pembuatan pesanan, verifikasi pembayaran kasir, pembaruan antrean dapur, hingga manajemen menu admin) serta pengujian fitur bawaan Laravel pada direktori `tests/`.
+Pengujian dilakukan melalui **Black-Box Testing** pada seluruh skenario utama pengguna (pemindaian QR meja, pembuatan pesanan, konfirmasi pembayaran kasir, konfirmasi antrean dapur, hingga manajemen menu admin) serta pengujian fitur bawaan Laravel pada direktori `tests/`.
 
 ---
 
@@ -272,9 +271,9 @@ Pengujian dilakukan melalui **Black-Box Testing** pada seluruh skenario utama pe
 | 1 | Perancangan diagram UML & prototipe UI/UX | ✅ |
 | 2 | Setup arsitektur Laravel, skema database MySQL & autentikasi role | ✅ |
 | 3 | Modul katalog menu digital & pemesanan self-service berbasis QR meja | ✅ |
-| 4 | Modul *Order Tracking* pelanggan & dashboard verifikasi Kasir | ✅ |
-| 5 | Modul antrean pesanan Dapur (*Kitchen*) | ✅ |
-| 6 | Panel Admin (CRUD menu, kategori & manajemen akun staf) | ✅ |
+| 4 | Modul *Order Tracking* pelanggan & dashboard konfirmasi Kasir | ✅ |
+| 5 | Modul konfirmasi antrean pesanan Dapur (*Kitchen*) | ✅ |
+| 6 | Panel Admin (CRUD menu, kategori & ketersediaan stok) | ✅ |
 
 Detail lengkap kebutuhan fungsional dan non-fungsional dapat dilihat pada dokumen [`SRS FINAL.pdf`](./SRS%20FINAL.pdf).
 
