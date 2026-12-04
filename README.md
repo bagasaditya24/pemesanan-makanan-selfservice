@@ -1,8 +1,8 @@
 <div align="center">
 
-<!-- Ganti src di bawah jika kamu sudah membuat gambar banner sendiri di folder docs/ -->
-<h1>🍽️ Pesan.in</h1>
-<p><strong>Sistem Pemesanan Makanan Self-Service Menggunakan QR Code dan Real-Time Order Tracking</strong></p>
+<img src="docs/banner.svg" alt="Pesan.in Banner" width="100%" />
+
+<br/>
 
 <p>
   <a href="#kenapa-pesanin">Kenapa Pesan.in</a> •
@@ -52,7 +52,7 @@
 
 Proses pemesanan makanan konvensional di restoran maupun kafe sering kali menimbulkan antrean panjang di meja kasir, kesalahan pencatatan pesanan secara manual, serta ketidakpastian bagi pelanggan mengenai status makanan yang sedang dimasak.
 
-**Pesan.in** menyelesaikan masalah tersebut dalam satu alur terintegrasi: pelanggan cukup memindai **QR Code di setiap meja** untuk membuka buku menu digital, memilih pesanan, dan memantau progresnya secara langsung (*real-time order tracking*) tanpa perlu menginstal aplikasi tambahan. Di sisi operasional, pesanan yang masuk otomatis terhubung ke layar **Kasir** untuk verifikasi pembayaran, **Dapur (Kitchen)** untuk antrean masak, dan **Admin** untuk pengelolaan menu, meja, serta laporan transaksi.
+**Pesan.in** menyelesaikan masalah tersebut dalam satu alur terintegrasi: pelanggan cukup memindai **QR Code di setiap meja** untuk membuka buku menu digital, memilih pesanan, dan memantau progresnya secara langsung (*real-time order tracking*) tanpa perlu menginstal aplikasi tambahan. Di sisi operasional, pesanan yang masuk otomatis terhubung ke layar **Kasir** untuk verifikasi pembayaran, **Dapur (Kitchen)** untuk antrean masak, dan **Admin** untuk pengelolaan menu serta akun staf.
 
 ---
 
@@ -60,18 +60,16 @@ Proses pemesanan makanan konvensional di restoran maupun kafe sering kali menimb
 
 | Modul | Yang Bisa Dilakukan |
 | :--- | :--- |
-| 📱 **QR Code & Katalog Menu** | Scan QR Code per nomor meja, melihat daftar kategori menu, ketersediaan stok, foto hidangan, dan catatan khusus pesanan |
-| 🛒 **Keranjang & Checkout** | Mengatur jumlah item, menghitung subtotal/pajak otomatis, dan mengirimkan pesanan langsung dari meja pelanggan |
+| 📱 **QR Code & Katalog Menu** | Scan QR Code per meja, melihat daftar kategori menu, ketersediaan stok, foto hidangan, dan catatan khusus pesanan |
+| 🛒 **Keranjang & Checkout** | Mengatur jumlah item, menghitung subtotal otomatis, dan mengirimkan pesanan langsung dari meja pelanggan |
 | ⏱️ **Order Tracking Pelanggan** | Memantau status pesanan secara bertahap (menunggu pembayaran, sedang diproses dapur, siap saji, hingga selesai) |
-| 💳 **Dashboard Kasir** | Verifikasi pesanan masuk, konfirmasi pembayaran tunai/non-tunai, cetak struk, dan pembaruan status transaksi |
-| 👨‍🍳 **Dashboard Dapur (Kitchen)** | Melihat antrean pesanan yang sudah terkonfirmasi bayar dan mengubah status masakan menjadi sedang dimasak atau siap diantar |
-| 🛠️ **Panel Admin & Laporan** | Manajemen master data menu, kategori, generate QR Code meja, pengelolaan akun staf, dan rekap laporan penjualan |
+| 💳 **Dashboard Kasir** | Verifikasi pesanan masuk, konfirmasi pembayaran, dan pembaruan status transaksi |
+| 👨‍🍳 **Dashboard Dapur (Kitchen)** | Melihat antrean pesanan yang sudah terkonfirmasi bayar dan mengubah status masakan menjadi sedang dimasak atau siap saji |
+| 🛠️ **Panel Admin** | Manajemen master data menu, kategori, ketersediaan stok, dan pengelolaan akun staf |
 
 ---
 
 ## Tampilan Aplikasi
-
-> *(Silakan unggah hasil screenshot aplikasi ke folder `docs/screenshots/` dan sesuaikan nama file gambar di bawah ini)*
 
 ### Pelanggan (Self-Service via QR Meja)
 
@@ -81,9 +79,9 @@ Proses pemesanan makanan konvensional di restoran maupun kafe sering kali menimb
 
 ### Operasional (Admin, Kasir & Dapur)
 
-| Dashboard Admin | Kelola Menu & QR Meja | Dashboard Kasir | Antrean Dapur |
+| Dashboard Admin | Kelola Menu & Kategori | Dashboard Kasir | Antrean Dapur |
 | :---: | :---: | :---: | :---: |
-| ![Admin](docs/screenshots/admin-dashboard.png) | ![QR Meja](docs/screenshots/admin-meja.png) | ![Kasir](docs/screenshots/kasir-dashboard.png) | ![Dapur](docs/screenshots/dapur-dashboard.png) |
+| ![Admin](docs/screenshots/admin-dashboard.png) | ![Menu Admin](docs/screenshots/admin-menu.png) | ![Kasir](docs/screenshots/kasir-dashboard.png) | ![Dapur](docs/screenshots/dapur-dashboard.png) |
 
 ---
 
@@ -130,15 +128,15 @@ Status pesanan bergerak secara berurutan mengikuti alur operasional restoran aga
 stateDiagram-v2
     [*] --> menunggu_pembayaran : Pelanggan checkout pesanan
     menunggu_pembayaran --> diproses : Kasir konfirmasi pembayaran
-    menunggu_pembayaran --> dibatalkan : Pesanan dibatalkan / kedaluwarsa
+    menunggu_pembayaran --> dibatalkan : Dibatalkan sebelum pembayaran
     diproses --> siap_saji : Dapur selesai memasak
-    siap_saji --> selesai : Pesanan diterima pelanggan di meja
+    siap_saji --> selesai : Pesanan diterima pelanggan
     selesai --> [*]
     dibatalkan --> [*]
 ```
 
 > [!IMPORTANT]
-> Pesanan baru masuk ke layar antrean **Dapur** setelah status pembayaran diverifikasi oleh **Kasir**, sehingga meminimalkan risiko pesanan fiktif yang terlanjur dimasak.
+> Pesanan yang sudah dibayar dan dikonfirmasi oleh Kasir (**`diproses`**) **tidak dapat dibatalkan oleh pemesan**. Pembatalan hanya berlaku selama status masih **`menunggu_pembayaran`**, sehingga antrean dapur aman dari pembatalan sepihak setelah hidangan mulai dimasak.
 
 ---
 
@@ -148,11 +146,10 @@ stateDiagram-v2
 | :--- | :---: | :---: | :---: | :---: |
 | Scan QR meja, lihat menu & buat pesanan | ✅ | ❌ | ❌ | ❌ |
 | Pantau status pesanan (*Order Tracking*) | ✅ | ✅ | ✅ | ✅ |
-| Konfirmasi pembayaran & kelola transaksi meja | ❌ | ✅ | ❌ | ✅ |
+| Konfirmasi pembayaran & verifikasi pesanan masuk | ❌ | ✅ | ❌ | ✅ |
 | Kelola antrean masak & status penyajian | ❌ | ❌ | ✅ | ✅ |
 | Kelola data menu, kategori & stok | ❌ | ❌ | ❌ | ✅ |
-| Kelola data meja, QR Code & akun pengguna | ❌ | ❌ | ❌ | ✅ |
-| Lihat rekap laporan penjualan | ❌ | ✅ | ❌ | ✅ |
+| Kelola akun pengguna / staf | ❌ | ❌ | ❌ | ✅ |
 
 ---
 
@@ -174,7 +171,7 @@ stateDiagram-v2
 | **Backend** | PHP 8.x, Laravel Framework |
 | **Database** | MySQL |
 | **File Storage** | Laravel Local Storage (`storage/app/public` dengan symlink) |
-| **QR Code** | QR Code Table Generator (URL berbasis nomor/kode meja) |
+| **QR Code** | QR Code Table Access (URL berbasis nomor/kode meja) |
 
 ---
 
@@ -190,6 +187,9 @@ pemesanan-makanan-selfservice/
 ├── database/
 │   ├── migrations/             # Skema tabel database MySQL
 │   └── seeders/                # Data awal akun staf, meja, dan contoh menu
+├── docs/
+│   ├── banner.svg              # Banner header repository
+│   └── screenshots/            # Dokumentasi tangkapan layar antarmuka aplikasi
 ├── public/                     # Aset publik, hasil build Vite (CSS/JS), dan storage link
 ├── resources/
 │   └── views/                  # Tampilan Blade & Tailwind CSS per role
@@ -274,7 +274,7 @@ Pengujian dilakukan melalui **Black-Box Testing** pada seluruh skenario utama pe
 | 3 | Modul katalog menu digital & pemesanan self-service berbasis QR meja | ✅ |
 | 4 | Modul *Order Tracking* pelanggan & dashboard verifikasi Kasir | ✅ |
 | 5 | Modul antrean pesanan Dapur (*Kitchen*) | ✅ |
-| 6 | Panel Admin (CRUD menu, manajemen meja/QR Code & laporan penjualan) | ✅ |
+| 6 | Panel Admin (CRUD menu, kategori & manajemen akun staf) | ✅ |
 
 Detail lengkap kebutuhan fungsional dan non-fungsional dapat dilihat pada dokumen [`SRS FINAL.pdf`](./SRS%20FINAL.pdf).
 
@@ -288,7 +288,7 @@ Tugas Rekayasa Perangkat Lunak, disusun berdasarkan rancangan dan implementasi n
 - [x] [Desain UI/UX](./UI-UX%20KELOMPOK10.pdf)
 - [x] [Use Case Diagram](./use%20case%20lengkap%20final.pdf)
 - [x] [Activity Diagram](./Activity%20Diagram%20lengkap%20final-1.pdf)
-- [x] [Sequence Diagram](./sequence%20diagram%20final-1.pdf)
+- [x] [Sequence Diagram](./sequence%20diagram%20final-%201.pdf)
 - [x] [State Machine Diagram](./State%20Machine%20Diagram%20final.pdf)
 - [x] [State Machine Diagram (Revisi Final)](./State%20Machine%20Diagram%20revisi%20Final.pdf)
 - [x] [Class Diagram](./Class%20Diagram.png)
@@ -302,8 +302,8 @@ Tugas Rekayasa Perangkat Lunak, disusun berdasarkan rancangan dan implementasi n
 | NPM | Nama | Modul |
 | :---: | :--- | :--- |
 | `202343501625` | `Bagas Aditya` | `Frontend & UI/UX, Katalog Menu, Order Tracking, Dashboard` |
-| `20234350XXXX` | `Huda Saputra` | `UI/UX, Database` |
-| `20234350XXXX` | `Faiz Ramadhan` | `Testing / Quality Assurance` |
+| `20234350XXXX` | `Nama Anggota 2` | `Isi pembagian modul anggota 2` |
+| `20234350XXXX` | `Nama Anggota 3` | `Isi pembagian modul anggota 3` |
 
 `Rekayasa Perangkat Lunak` • `Universitas Indraprasta PGRI`
 
