@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Pesan.in Banner" width="100%" />
+![Pesan.in Banner](docs/banner.svg?raw=true)
 
 <br/>
 
